@@ -1,0 +1,565 @@
+:root {
+  /* Brand constants (do not change per theme). */
+  --black: #000000;
+  --espresso: #1f150c;
+  --bark: #412d15;
+  --cream: #e1dcc9;
+  --neon: #b11a74;
+
+  /* Type system: Inter for UI, Fraunces (italic) for editorial accents. */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", "Georgia", serif;
+
+  font-family: var(--font-sans);
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* ---- Dark theme (default) ---- */
+:root,
+[data-theme="dark"] {
+  --bg: var(--black);
+  --panel: #0c0805;
+  --ink: var(--cream);
+  --ink-dim: #9a907a;
+  --line: rgba(225, 220, 201, 0.12);
+  --card-hover: var(--espresso);
+  --panel-grad-a: var(--espresso);
+  --panel-grad-b: var(--black);
+  --on-accent: var(--cream);
+  /* Gradient-text start color: bright on dark canvas. */
+  --em-grad-from: var(--cream);
+  /* Scrim behind the CTA copy so it holds contrast over the ripple. */
+  --scrim: rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* ---- Light theme ---- */
+[data-theme="light"] {
+  --bg: #efece1;
+  --panel: #e2ddcd;
+  --ink: #241a10;
+  --ink-dim: #6b6052;
+  --line: rgba(36, 26, 16, 0.14);
+  --card-hover: #e6e1d2;
+  --panel-grad-a: #ded8c6;
+  --panel-grad-b: #efece1;
+  --on-accent: #ffffff;
+  /* Dark start so the gradient text stays legible on warm paper. */
+  --em-grad-from: var(--bark);
+  --scrim: rgba(239, 236, 225, 0.55);
+  color-scheme: light;
+}
+
+body {
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+/* A 3D panel embedded inside a section (text + canvas side by side). */
+.split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+}
+
+.split.reverse .panel-3d {
+  order: -1;
+}
+
+.panel-3d {
+  position: relative;
+  height: clamp(340px, 46vh, 520px);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    var(--panel-grad-a),
+    var(--panel-grad-b) 70%
+  );
+}
+
+/* Static stand-in for a 3D panel (mobile / prefers-reduced-motion). */
+.panel-poster {
+  border: none;
+  height: 100%;
+}
+
+.panel-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(120% 100% at 50% 0%, black, transparent 80%);
+  -webkit-mask-image: radial-gradient(120% 100% at 50% 0%, black, transparent 80%);
+}
+
+.panel-tag {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  z-index: 2;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  pointer-events: none;
+}
+
+@media (max-width: 820px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .split.reverse .panel-3d {
+    order: 0;
+  }
+}
+
+/* Full-bleed cursor-reactive ripple behind the contact section. */
+.ripple-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Scrim so the CTA copy keeps WCAG contrast over the moving ripple. */
+.ripple-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 55% at 50% 50%, var(--scrim), transparent 75%);
+  pointer-events: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Keyboard users get a clear, neutral ring everywhere. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+
+p {
+  margin: 0;
+  color: var(--ink-dim);
+  line-height: 1.7;
+}
+
+/* ---------- Nav ---------- */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px clamp(20px, 5vw, 64px);
+}
+
+.brand {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-transform: uppercase;
+}
+
+.brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 12px rgba(177, 26, 116, 0.8);
+}
+
+.nav-links {
+  display: flex;
+  gap: clamp(16px, 3vw, 40px);
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
+.nav-links a:hover {
+  color: var(--ink);
+}
+
+.nav-cta {
+  font-size: 14px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--ink);
+  background: var(--card-hover);
+  transform: rotate(-12deg);
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;
+  }
+}
+
+/* ---------- Sections ---------- */
+section {
+  padding: clamp(90px, 16vh, 200px) clamp(20px, 6vw, 96px);
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-bottom: 26px;
+}
+
+/* Hero */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.hero h1 {
+  font-size: clamp(44px, 9vw, 124px);
+  font-weight: 400;
+  max-width: 15ch;
+  letter-spacing: -0.03em;
+}
+
+/* Words are wrapped in .w spans so GSAP can stagger them on load. */
+.hero h1 .w {
+  display: inline-block;
+}
+
+.hero h1 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink);
+  background: linear-gradient(100deg, var(--em-grad-from), var(--neon));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  margin-top: 34px;
+  max-width: 48ch;
+  font-size: clamp(16px, 1.8vw, 19px);
+}
+
+.hero-actions {
+  margin-top: 44px;
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn {
+  font-size: 15px;
+  transition: opacity 0.2s;
+}
+
+/* Transform is owned by the GSAP magnetic effect - no CSS transition on it. */
+.btn-primary {
+  padding: 15px 30px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 500;
+  box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  transition: box-shadow 0.3s;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.btn-ghost {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+
+.btn-ghost:hover {
+  border-color: var(--ink);
+}
+
+.scroll-hint {
+  margin-top: 72px;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+/* Section header */
+.section-head h2 {
+  font-size: clamp(30px, 4.6vw, 60px);
+  font-weight: 400;
+  max-width: 18ch;
+  letter-spacing: -0.02em;
+}
+
+.section-head h2 em,
+.cta h2 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  background: linear-gradient(100deg, var(--em-grad-from), var(--neon));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.section-head p {
+  margin-top: 22px;
+  max-width: 54ch;
+}
+
+/* Services */
+.cards {
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.card {
+  padding: 36px 30px;
+  background: var(--bg);
+  transition: background 0.3s;
+}
+
+.card:hover {
+  background: var(--card-hover);
+}
+
+.card .num {
+  font-size: 12px;
+  color: var(--ink-dim);
+  letter-spacing: 0.22em;
+}
+
+.card h3 {
+  margin-top: 18px;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.card p {
+  margin-top: 14px;
+  font-size: 14.5px;
+}
+
+/* Stats */
+.stats {
+  margin-top: 64px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 30px;
+  border-top: 1px solid var(--line);
+  padding-top: 46px;
+}
+
+.stat .big {
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.stat .label {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--ink-dim);
+}
+
+/* Work */
+.work-list {
+  margin-top: 56px;
+  border-top: 1px solid var(--line);
+}
+
+.work-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 34px 4px 34px 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 0 0 0 var(--ink);
+  transition: padding-left 0.3s, background 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+}
+
+.work-row:hover,
+.work-row:focus-visible {
+  padding-left: 22px;
+  background: linear-gradient(to right, var(--card-hover), transparent);
+  box-shadow: inset 3px 0 0 0 var(--ink);
+}
+
+.work-row:hover .title,
+.work-row:focus-visible .title {
+  color: var(--ink);
+}
+
+.work-row .idx {
+  font-size: 13px;
+  color: var(--ink-dim);
+  width: 3ch;
+  flex: none;
+}
+
+.work-row .title {
+  font-size: clamp(22px, 3.4vw, 40px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  flex: 1;
+}
+
+.work-row .meta {
+  font-size: 14px;
+  color: var(--ink-dim);
+  text-align: right;
+}
+
+/* CTA */
+.cta {
+  text-align: center;
+  min-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.cta > * {
+  position: relative;
+  z-index: 1;
+}
+
+.cta > .ripple-bg {
+  z-index: 0;
+}
+
+.cta h2 {
+  font-size: clamp(36px, 7vw, 92px);
+  font-weight: 400;
+  max-width: 17ch;
+  letter-spacing: -0.03em;
+}
+
+.cta p {
+  margin-top: 28px;
+  max-width: 46ch;
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 46px clamp(20px, 6vw, 96px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--ink-dim);
+  position: relative;
+  z-index: 1;
+}
+
+footer .nav-links a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Reduced motion ---------- */
+/* JS gates the WebGL scenes and GSAP; this covers the CSS layer. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
