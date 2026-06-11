@@ -68,6 +68,9 @@ body {
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  /* The hero backdrop breaks out to 100vw; clip so scrollbar-width platforms
+     don't get a horizontal scroll. */
+  overflow-x: clip;
 }
 
 .scene-bg {
@@ -157,6 +160,26 @@ body {
   position: absolute;
   inset: 0;
   background: radial-gradient(60% 55% at 50% 50%, var(--scrim), transparent 75%);
+  pointer-events: none;
+}
+
+/* The hero's actual backdrop. The section is a centered max-width column, so
+   the canvas breaks out to full viewport width to cover the whole hero. */
+.hero-bg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  z-index: 0;
+}
+
+/* Scrim over the backdrop so the H1 and copy keep WCAG contrast. */
+.hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 38% 50%, var(--scrim), transparent 80%);
   pointer-events: none;
 }
 
@@ -291,6 +314,17 @@ section {
   flex-direction: column;
   justify-content: center;
   position: relative;
+}
+
+/* Copy sits above the dither backdrop, same stacking trick as the CTA. */
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero > .hero-bg {
+  position: absolute;
+  z-index: 0;
 }
 
 .hero h1 {
@@ -550,6 +584,194 @@ footer {
 
 footer .nav-links a:hover {
   color: var(--ink);
+}
+
+/* ---------- Scroll progress ---------- */
+/* Driven by easy-3dkit's useScrollProgress via rAF; CSS only paints it. */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 11;
+  background: var(--neon);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+/* ---------- Process ---------- */
+.process-steps {
+  margin: 72px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.process-step {
+  display: grid;
+  grid-template-columns: 64px 220px 1fr;
+  gap: 24px;
+  align-items: baseline;
+  padding: 32px 4px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.3s;
+}
+
+.process-step:hover {
+  background: linear-gradient(to right, var(--card-hover), transparent);
+}
+
+.process-step .num {
+  font-size: 12px;
+  color: var(--ink-dim);
+  letter-spacing: 0.22em;
+}
+
+.process-step h3 {
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 500;
+}
+
+.process-step p {
+  font-size: 14.5px;
+  max-width: 62ch;
+}
+
+@media (max-width: 720px) {
+  .process-step {
+    grid-template-columns: 48px 1fr;
+  }
+  .process-step p {
+    grid-column: 2;
+  }
+}
+
+/* ---------- Craft lab ---------- */
+.lab-head p {
+  max-width: 62ch;
+}
+
+.lab {
+  margin-top: 56px;
+}
+
+.lab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.lab-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lab-tab {
+  font: inherit;
+  font-size: 13px;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.lab-tab:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.lab-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.view-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.view-label {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-right: 6px;
+}
+
+.view-btn {
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.view-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.view-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.view-hint {
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-left: 8px;
+  letter-spacing: 0.08em;
+}
+
+.lab-stage {
+  height: clamp(400px, 58vh, 620px);
+}
+
+.lab-chips {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 12.5px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.chip:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--card-hover);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 /* ---------- Reduced motion ---------- */

@@ -1,10 +1,17 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import { useScrollProgress } from "easy-3dkit";
 import Scene from "./Scene";
 import WaveGridPanel from "./scenes/WaveGridPanel";
+import ProcessPanel from "./scenes/ProcessPanel";
 import GalaxyPanel from "./scenes/GalaxyPanel";
-import MetalPanel from "./scenes/MetalPanel";
+import StudioPanel from "./scenes/StudioPanel";
+import LabPanel from "./scenes/LabPanel";
+import HeroDitherPanel from "./scenes/HeroDitherPanel";
+import RipplePanel from "./scenes/RipplePanel";
 import { useTheme } from "./theme";
 import { useMediaFlags } from "./useMediaFlags";
 import { usePageMotion } from "./usePageMotion";
+import { useInView } from "./useInView";
 
 const services = [
   {
@@ -29,6 +36,29 @@ const services = [
   },
 ];
 
+const processSteps = [
+  {
+    n: "01",
+    t: "Discover",
+    d: "Stakeholder interviews, analytics archaeology, support-ticket spelunking. We map what the product actually is before deciding what it should be.",
+  },
+  {
+    n: "02",
+    t: "Deconstruct",
+    d: "Every flow gets pulled apart layer by layer - what earns its place goes back in, what doesn't gets cut. Most products need less, done better.",
+  },
+  {
+    n: "03",
+    t: "Design",
+    d: "Explorations in the open, decisions in writing, prototypes you can hold. We show the work weekly so there's never a big reveal to be nervous about.",
+  },
+  {
+    n: "04",
+    t: "Deliver",
+    d: "Tokens, components, specs and a paired handover with your engineers. Then we stick around for the first release, because that's when it gets real.",
+  },
+];
+
 const work = [
   { title: "Helio Finance", meta: "Fintech - app redesign" },
   { title: "Drift Labs", meta: "SaaS - design system" },
@@ -45,6 +75,54 @@ function PanelPoster({ tag }: { tag: string }) {
   );
 }
 
+/**
+ * A 3D panel slot that stays a poster until the visitor scrolls near it.
+ * Canvases mount on approach, so entrances play in view and the page never
+ * boots seven GL contexts up front.
+ */
+function LazyPanel({
+  live,
+  tag,
+  posterTag,
+  children,
+}: {
+  live: boolean;
+  tag: string;
+  posterTag: string;
+  children: ReactNode;
+}) {
+  const { ref, inView } = useInView();
+  return (
+    <div className="panel-3d" data-reveal ref={ref}>
+      {live && inView ? (
+        <>
+          {children}
+          <span className="panel-tag">{tag}</span>
+        </>
+      ) : (
+        <PanelPoster tag={posterTag} />
+      )}
+    </div>
+  );
+}
+
+/** Thin accent bar under the nav, driven by the kit's own scroll hook. */
+function ScrollProgress() {
+  const progress = useScrollProgress();
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      if (bar.current)
+        bar.current.style.transform = `scaleX(${progress.current})`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [progress]);
+  return <div className="scroll-progress" ref={bar} aria-hidden="true" />;
+}
+
 export default function App() {
   const { theme, toggle } = useTheme();
   const { reducedMotion, isMobile } = useMediaFlags();
@@ -56,11 +134,15 @@ export default function App() {
 
   usePageMotion(!reducedMotion);
 
+  const { ref: labRef, inView: labInView } = useInView<HTMLElement>();
+
   return (
     <>
       <div className="scene-bg">
         {backdrop3d && <Scene theme={theme} low={isMobile} />}
       </div>
+
+      {!reducedMotion && <ScrollProgress />}
 
       <nav className="nav">
         <div className="brand">
@@ -70,6 +152,7 @@ export default function App() {
         <div className="nav-links">
           <a href="#services">Services</a>
           <a href="#work">Work</a>
+          <a href="#lab">Craft</a>
           <a href="#studio">Studio</a>
         </div>
         <div className="nav-right">
@@ -90,6 +173,14 @@ export default function App() {
       <main className="content">
         {/* Hero */}
         <section className="hero">
+          {/* dither8bit = the opening statement: a raw gradient, quantized
+              into something deliberate. Cursor tilts the grid, scroll moves
+              the signal. */}
+          {panels3d && (
+            <div className="hero-bg" aria-hidden="true">
+              <HeroDitherPanel theme={theme} />
+            </div>
+          )}
           <div className="eyebrow">Product & interface design</div>
           <h1>
             <span className="w">Interfaces</span> <span className="w">that</span>{" "}
@@ -110,7 +201,7 @@ export default function App() {
               See selected work
             </a>
           </div>
-
+          <div className="scroll-hint">Scroll - the scene answers</div>
         </section>
 
         {/* Services */}
@@ -126,16 +217,15 @@ export default function App() {
                 people, closer to the problem, owning the whole experience.
               </p>
             </div>
-            <div className="panel-3d" data-reveal>
-              {panels3d ? (
-                <>
-                  <WaveGridPanel theme={theme} />
-                  <span className="panel-tag">Move your cursor</span>
-                </>
-              ) : (
-                <PanelPoster tag="Structure in motion" />
-              )}
-            </div>
+            {/* waveGrid = a design system: many identical parts, one input
+                (your cursor) propagating through all of them in order. */}
+            <LazyPanel
+              live={panels3d}
+              tag="One system, many parts - move your cursor"
+              posterTag="One system, many parts"
+            >
+              <WaveGridPanel theme={theme} />
+            </LazyPanel>
           </div>
           <div className="cards" data-reveal-stagger>
             {services.map((s) => (
@@ -167,9 +257,45 @@ export default function App() {
           </div>
         </section>
 
+        {/* Process */}
+        <section id="process">
+          <div className="split reverse">
+            <div className="section-head" data-reveal>
+              <div className="eyebrow">How it unfolds</div>
+              <h2>
+                Take it apart, put it back <em>better</em>.
+              </h2>
+              <p>
+                Every engagement runs the same arc: understand the layers,
+                question each one, reassemble only what earns its place. The
+                panel beside this is not a metaphor we made up for the website -
+                it is genuinely how we think.
+              </p>
+            </div>
+            {/* ExplodedView = the process itself: the product separates into
+                layers for examination, then settles back into one piece. */}
+            <LazyPanel
+              live={panels3d}
+              tag="Apart, examined, back together"
+              posterTag="Apart, examined, back together"
+            >
+              <ProcessPanel theme={theme} />
+            </LazyPanel>
+          </div>
+          <ol className="process-steps" data-reveal-stagger>
+            {processSteps.map((s) => (
+              <li className="process-step" key={s.n}>
+                <span className="num">{s.n}</span>
+                <h3>{s.t}</h3>
+                <p>{s.d}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {/* Work */}
         <section id="work">
-          <div className="split reverse">
+          <div className="split">
             <div className="section-head" data-reveal>
               <div className="eyebrow">Selected work</div>
               <h2>
@@ -180,16 +306,15 @@ export default function App() {
                 stay with teams well past launch.
               </p>
             </div>
-            <div className="panel-3d" data-reveal>
-              {panels3d ? (
-                <>
-                  <GalaxyPanel theme={theme} />
-                  <span className="panel-tag">Nine years, one orbit</span>
-                </>
-              ) : (
-                <PanelPoster tag="Nine years, one orbit" />
-              )}
-            </div>
+            {/* galaxySpiral = the portfolio: many projects, each its own point
+                of light, held in one slow orbit around the practice. */}
+            <LazyPanel
+              live={panels3d}
+              tag="Every project, still in orbit"
+              posterTag="Every project, still in orbit"
+            >
+              <GalaxyPanel theme={theme} />
+            </LazyPanel>
           </div>
           <div className="work-list" data-reveal-stagger>
             {work.map((w, i) => (
@@ -207,9 +332,34 @@ export default function App() {
           </div>
         </section>
 
+        {/* Craft lab */}
+        <section id="lab" ref={labRef}>
+          <div className="section-head lab-head" data-reveal>
+            <div className="eyebrow">The toolkit</div>
+            <h2>
+              Craft you can <em>poke</em>.
+            </h2>
+            <p>
+              Every scene on this page runs on easy-3dkit, the open-source 3D
+              toolkit we build and maintain. This bench is live: every surface
+              shader, instance layout and motion study the kit ships, on one
+              canvas. Switch the camera, drag to orbit, break nothing.
+            </p>
+          </div>
+          {panels3d && labInView ? (
+            <LabPanel theme={theme} />
+          ) : (
+            <div className="lab" data-reveal>
+              <div className="panel-3d lab-stage">
+                <PanelPoster tag="The toolkit, live on desktop" />
+              </div>
+            </div>
+          )}
+        </section>
+
         {/* Studio */}
         <section id="studio">
-          <div className="split">
+          <div className="split reverse">
             <div className="section-head" data-reveal>
               <div className="eyebrow">The studio</div>
               <h2>
@@ -222,26 +372,21 @@ export default function App() {
                 the parts nobody is supposed to notice.
               </p>
             </div>
-            <div className="panel-3d" data-reveal>
-              {panels3d ? (
-                <>
-                  <MetalPanel theme={theme} />
-                  <span className="panel-tag">Run your cursor across it</span>
-                </>
-              ) : (
-                <PanelPoster tag="Material, considered" />
-              )}
-            </div>
+            {/* voxelSphere = the studio: push on the work and it gives, take
+                your hand away and it recovers. Feedback without fragility. */}
+            <LazyPanel
+              live={panels3d}
+              tag="Push on it - it gives, then recovers"
+              posterTag="Push on it - it gives, then recovers"
+            >
+              <StudioPanel theme={theme} />
+            </LazyPanel>
           </div>
         </section>
 
         {/* Contact */}
         <section id="contact" className="cta">
-          {/* {panels3d && (
-
-              <RipplePanel theme={theme} />
-            
-          )} */}
+        
           <div className="eyebrow" data-reveal>
             Let’s talk
           </div>

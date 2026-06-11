@@ -1,9 +1,10 @@
 import { Stage, RippleShader } from "easy-3dkit";
 import { THREE_COLORS, type Theme } from "../theme";
 
-// Full-bleed plane that ripples outward from the cursor - behind the contact CTA.
-// Intensity is kept low so the CTA copy stays readable over it (a scrim in the
-// CSS does the rest).
+// Full-bleed plane that ripples outward from the cursor - behind the contact
+// CTA. The metaphor: a project starts with a single touch, and the rings
+// spread from wherever you reach in. Intensity is kept low so the CTA copy
+// stays readable over it (a scrim in the CSS does the rest).
 export default function RipplePanel({ theme }: { theme: Theme }) {
   const c = THREE_COLORS[theme];
   return (
